@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://apni-portfolio.vercel.app/sitemap.xml
