@@ -5,9 +5,7 @@ import { useReducedMotion } from "motion/react";
 import { BRAND, SOCIAL_LINKS } from "@/data/portfolio";
 
 /**
- * Restored cinematic burnt-orange smoke/ember poster finale.
- * Per explicit requirement: NO extra personal portrait inside the footer —
- * monumental ivory-to-ember AWANISH-D wordmark stands cleanly as the centerpiece.
+ * Closing poster footer featuring the ivory-to-ember AWANISH-D wordmark over atmospheric fog.
  */
 export default function SiteFooter() {
   const prefersReduced = useReducedMotion();

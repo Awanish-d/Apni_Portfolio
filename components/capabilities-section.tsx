@@ -4,8 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { buildMailtoHref, SERVICES } from "@/data/portfolio";
 
 /**
- * Restored full visible 01–07 services ledger (no accordion hiding descriptions).
- * Styled to match the restored cinematic obsidian + ember aesthetic.
+ * Full 01–07 services ledger rendered in an open editorial layout.
  */
 export default function CapabilitiesSection() {
   return (

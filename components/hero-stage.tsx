@@ -83,7 +83,7 @@ export default function HeroStage() {
         className="dot-matrix pointer-events-none absolute right-6 bottom-[92px] hidden h-[28px] w-[96px] opacity-65 lg:block xl:right-10"
       />
 
-      {/* Side chevron rail markers (matching reference opening furniture) */}
+      {/* Decorative side chevron markers */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-4 top-1/2 hidden -translate-y-1/2 flex-col gap-5 text-[10px] text-[#EDEDED]/65 lg:flex"

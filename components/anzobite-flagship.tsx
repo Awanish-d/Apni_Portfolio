@@ -261,7 +261,7 @@ export default function AnzobiteFlagship() {
         </ol>
       </div>
 
-      {/* 2x2 Honest Implementation Status Matrix */}
+      {/* 2x2 implementation status matrix */}
       <div className="relative z-10 pt-12 grid grid-cols-1 md:grid-cols-2 gap-4">
         {ANZOBITE_DATA.statusGroups.map((group) => (
           <div

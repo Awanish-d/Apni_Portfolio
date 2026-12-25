@@ -16,39 +16,39 @@ export default function Home() {
       {/* Structured Data: WebSite, ProfilePage, and Person JSON-LD */}
       <StructuredData />
 
-      {/* Restored subtle global film grain overlay */}
+      {/* Global subtle film grain overlay */}
       <div className="film-grain" aria-hidden="true" />
 
-      {/* Architectural Fixed Navigation */}
+      {/* Fixed site navigation */}
       <IndexNavigation />
 
-      {/* Approved Cinematic Particle Intro (PROTECTED — unmodified) */}
+      {/* Particle intro sequence */}
       <HeroSection />
 
       <main>
-        {/* Opening Stage: Monumental Distressed AWANISH-D + Portrait */}
+        {/* Opening Stage: AWANISH-D wordmark and portrait */}
         <HeroStage />
 
-        {/* Scene 02: Interactive Creative Universe (Canvas Ribbon + 10 3D Floating Cards) */}
+        {/* Scene 02: Interactive Creative Universe */}
         <DigitalUniverse />
 
-        {/* Scene 03: Interactive Celestial Dial Process Timeline */}
+        {/* Scene 03: Interactive Process Timeline */}
         <JourneyTimeline />
 
-        {/* Scene 04: Flagship AnzoBite™ Case Study + Fetchora + Project Atlas */}
+        {/* Scene 04: AnzoBite™ Flagship Case Study & Selected Projects */}
         <FeaturedWork />
 
-        {/* Scene 05: All 7 Services Visibly Rendered */}
+        {/* Scene 05: Services Ledger */}
         <CapabilitiesSection />
 
-        {/* Profile, Philosophy, Verified Experience & Skills */}
+        {/* Profile, Principles, Experience & Skills */}
         <IntroSection />
 
-        {/* Direct Verified Contact & Brief Composer */}
+        {/* Contact & Mailto Brief Composer */}
         <ContactSection />
       </main>
 
-      {/* Scene 06: Monumental Ember Poster Finale (Portrait-Free AWANISH-D) */}
+      {/* Scene 06: Closing Poster Footer */}
       <SiteFooter />
     </div>
   );

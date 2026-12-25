@@ -36,8 +36,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Local-only workspace notes & reference media (kept outside Git)
-AUTONOMOUS_PROGRESS.md
-PROJECT_INSTRUCTIONS.md
-VISUAL_QA_REPORT.md
+# Local reference media (kept outside Git)
 assets/reference/

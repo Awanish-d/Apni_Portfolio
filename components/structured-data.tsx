@@ -3,9 +3,8 @@ import { BRAND, SERVICES, SOCIAL_LINKS } from "@/data/portfolio";
 const SITE_URL = "https://awanish-d.vercel.app";
 
 /**
- * Valid Google-compliant JSON-LD structured data using strictly verified facts:
- * WebSite + ProfilePage + Person (with OfferCatalog of the 7 real services).
- * Intentionally avoids fake LocalBusiness street addresses, reviews, or rankings.
+ * Schema.org JSON-LD structured data for WebSite, ProfilePage, and Person
+ * with the 7 offered services.
  */
 export default function StructuredData() {
   const schema = {

@@ -19,7 +19,7 @@ export default function IntroSection() {
 
       <div className="container relative z-10 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Original Portrait Frame — NO Instagram replacements */}
+          {/* Founder portrait frame */}
           <div className="lg:col-span-4">
             <div className="relative mx-auto lg:mx-0 max-w-xs sm:max-w-sm">
               <div

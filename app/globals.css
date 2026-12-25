@@ -125,7 +125,7 @@ body {
   position: relative;
 }
 
-/* Edge micro-caption styling from reference */
+/* Edge micro-caption typography */
 .edge-caption {
   font-family: var(--font-oswald), sans-serif;
   font-weight: 400;

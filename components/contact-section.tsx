@@ -141,7 +141,7 @@ export default function ContactSection() {
             </div>
           </div>
 
-          {/* RIGHT: Honest Mailto Brief Composer */}
+          {/* Right: Mailto brief composer */}
           <form
             onSubmit={handleSubmit}
             className="lg:col-span-7 border border-white/12 bg-[#0A0A0A] p-6 sm:p-9 space-y-5"

@@ -27,7 +27,7 @@ export default function JourneyTimeline() {
   const smoothPosRef = useRef(5);
   const [isLocked, setIsLocked] = useState(false);
 
-  // Smooth damped clock-hand inertia loop (zero setState-in-effect lint warnings)
+  // Smooth damped clock-hand inertia loop
   useEffect(() => {
     if (prefersReduced) return;
 
