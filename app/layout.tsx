@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Geist, Geist_Mono } from "next/font/google";
+import { GOOGLE_VERIFICATION_TOKENS, SITE_NAME, SITE_URL } from "@/data/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -53,18 +54,18 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://awanish-d.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "AWANISH-D — Full Stack Developer & Strategist in Chhattisgarh",
+    default: "AWANISH-D — Founder & Full Stack Developer | Raipur, Chhattisgarh",
     template: "%s | AWANISH-D",
   },
   description:
-    "Awanish Dohare (AWANISH-D) is a Full Stack Developer & Digital Product Strategist in Raipur, Chhattisgarh building web platforms, apps, and digital brands.",
-  applicationName: "AWANISH-D",
+    "Awanish Dohare (AWANISH-D) — Founder & Digital Product Strategist and Full Stack Developer in Raipur, Chhattisgarh, India. Web platforms, mobile apps, UI/UX, and product strategy.",
+  applicationName: SITE_NAME,
   category: "technology",
-  authors: [{ name: "Awanish Dohare", url: "https://awanish-d.vercel.app/" }],
+  authors: [{ name: "Awanish Dohare", url: SITE_URL }],
   creator: "Awanish Dohare",
-  publisher: "AWANISH-D",
+  publisher: SITE_NAME,
   keywords: [
     "AWANISH-D",
     "Awanish Dohare",
@@ -77,12 +78,23 @@ export const metadata: Metadata = {
     "UI UX Design",
     "Raipur",
     "Chhattisgarh",
+    "AnzoBite",
+    "Universal Downloader",
+    "Fetchora",
   ],
   alternates: {
-    canonical: "https://awanish-d.vercel.app/",
+    canonical: SITE_URL,
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   verification: {
-    google: "xlHndVf0XhEqxMI8eRU0srjs7dvpN5LTY5mumlFMi3Q",
+    google: [...GOOGLE_VERIFICATION_TOKENS],
   },
   openGraph: {
     type: "profile",
@@ -90,17 +102,18 @@ export const metadata: Metadata = {
     lastName: "Dohare",
     username: "awanish_d_",
     locale: "en_IN",
-    url: "https://awanish-d.vercel.app/",
-    siteName: "AWANISH-D",
-    title: "AWANISH-D — Full Stack Developer & Strategist in Chhattisgarh",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "AWANISH-D — Founder & Full Stack Developer | Raipur, Chhattisgarh",
     description:
-      "Awanish Dohare (AWANISH-D) — Full Stack Developer & Digital Product Strategist in Raipur, Chhattisgarh. From an idea to a complete digital business.",
+      "Awanish Dohare (AWANISH-D) — Founder & Digital Product Strategist and Full Stack Developer in Raipur, Chhattisgarh. From an idea to a complete digital business.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AWANISH-D — Full Stack Developer & Strategist in Chhattisgarh",
+    title: "AWANISH-D — Founder & Full Stack Developer | Raipur, Chhattisgarh",
     description:
-      "Awanish Dohare (AWANISH-D) — Full Stack Developer & Digital Product Strategist in Raipur, Chhattisgarh. Web platforms, mobile apps, UI/UX, and strategy.",
+      "Awanish Dohare (AWANISH-D) — Founder & Digital Product Strategist and Full Stack Developer in Raipur, Chhattisgarh. Web platforms, mobile apps, UI/UX, and strategy.",
+    site: "@awanish_d_",
     creator: "@awanish_d_",
   },
   robots: {

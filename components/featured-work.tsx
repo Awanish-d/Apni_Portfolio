@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
 import { buildMailtoHref, PROJECTS, type ProjectItem } from "@/data/portfolio";
@@ -24,6 +25,13 @@ export default function FeaturedWork() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  const openProjectModal = (project: ProjectItem) => {
+    lastTriggerRef.current = document.activeElement as HTMLElement | null;
+    setSelectedProject(project);
+  };
 
   useEffect(() => {
     if (!selectedProject) return;
@@ -32,9 +40,12 @@ export default function FeaturedWork() {
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
+    const raf = requestAnimationFrame(() => closeBtnRef.current?.focus());
     return () => {
+      cancelAnimationFrame(raf);
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
+      lastTriggerRef.current?.focus();
     };
   }, [selectedProject]);
 
@@ -90,9 +101,20 @@ export default function FeaturedWork() {
                 <span className="italic text-[#9E9EA6]">verified</span> work
               </h3>
             </div>
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9E9EA6] tabular-nums">
-              02 Public Repos
-            </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href="/projects"
+                className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E85B28] hover:text-[#FF7E47] transition-colors"
+              >
+                All Case Studies →
+              </Link>
+              <Link
+                href="/projects/awanish-d-portfolio"
+                className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#9E9EA6] hover:text-[#EDEDED] transition-colors"
+              >
+                Portfolio Case Study
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -104,8 +126,8 @@ export default function FeaturedWork() {
                 <div>
                   <button
                     type="button"
-                    onClick={() => setSelectedProject(project)}
-                    aria-label={`Open ${project.title} case study`}
+                    onClick={() => openProjectModal(project)}
+                    aria-label={`Open ${project.title} quick preview`}
                     className="block w-full overflow-hidden border border-white/12 bg-[#050505] text-left transition-colors hover:border-[#E85B28]/60"
                   >
                     <div className="aspect-[16/10] w-full">
@@ -123,7 +145,10 @@ export default function FeaturedWork() {
                       </span>
                     </div>
                     <h4 className="font-condensed text-3xl font-bold uppercase tracking-[0.03em] text-[#EDEDED] transition-colors group-hover:text-[#E85B28]">
-                      {project.title}
+                      <Link href={project.caseStudyPath}>
+                        {project.title}
+                        {project.slug === "universal-downloader" ? " (Universal Downloader)" : ""}
+                      </Link>
                     </h4>
                     <p className="text-sm leading-relaxed text-[#9E9EA6]">
                       {project.summary}
@@ -133,13 +158,19 @@ export default function FeaturedWork() {
 
                 <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(project)}
+                    <Link
+                      href={project.caseStudyPath}
                       className="inline-flex h-9 items-center gap-1.5 bg-[#E85B28] px-4 font-condensed text-[11px] font-semibold uppercase tracking-[0.2em] text-[#050505] transition-colors hover:bg-[#FF7E47]"
                     >
                       <span>Case Study</span>
                       <ArrowUpRight size={13} strokeWidth={2} />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openProjectModal(project)}
+                      className="inline-flex h-9 items-center gap-1.5 border border-white/20 bg-[#050505] px-3.5 font-condensed text-[11px] font-medium uppercase tracking-[0.2em] text-[#EDEDED] transition-colors hover:border-[#E85B28] hover:text-[#E85B28]"
+                    >
+                      <span>Preview</span>
                     </button>
                     {project.liveUrl && (
                       <a
@@ -201,6 +232,7 @@ export default function FeaturedWork() {
                   Project {selectedProject.id} — {selectedProject.title}
                 </span>
                 <button
+                  ref={closeBtnRef}
                   type="button"
                   onClick={() => setSelectedProject(null)}
                   aria-label="Close project details"
@@ -278,14 +310,21 @@ export default function FeaturedWork() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+                  <Link
+                    href={selectedProject.caseStudyPath}
+                    className="inline-flex h-10 items-center gap-2 bg-[#E85B28] px-5 font-condensed text-xs font-semibold uppercase tracking-[0.22em] text-[#050505] transition-colors hover:bg-[#FF7E47]"
+                  >
+                    <span>Full Case Study</span>
+                    <ArrowUpRight size={14} strokeWidth={2} />
+                  </Link>
                   {selectedProject.liveUrl && (
                     <a
                       href={selectedProject.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center gap-2 bg-[#E85B28] px-5 font-condensed text-xs font-semibold uppercase tracking-[0.22em] text-[#050505] transition-colors hover:bg-[#FF7E47]"
+                      className="inline-flex h-10 items-center gap-2 border border-white/20 bg-[#050505] px-5 font-condensed text-xs font-medium uppercase tracking-[0.22em] text-[#EDEDED] transition-colors hover:border-[#E85B28] hover:text-[#E85B28]"
                     >
-                      <ExternalLink size={14} strokeWidth={2} />
+                      <ExternalLink size={14} strokeWidth={1.75} />
                       <span>Live Demo</span>
                     </a>
                   )}

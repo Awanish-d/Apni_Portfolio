@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = "https://awanish-d.vercel.app";
+import { SITE_URL } from "@/data/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {

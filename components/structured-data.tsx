@@ -1,10 +1,9 @@
 import { BRAND, SERVICES, SOCIAL_LINKS } from "@/data/portfolio";
-
-const SITE_URL = "https://awanish-d.vercel.app";
+import { CASE_STUDY_INDEX, jsonLdString, LAST_MODIFIED, SITE_URL } from "@/data/seo";
 
 /**
- * Schema.org JSON-LD structured data for WebSite, ProfilePage, and Person
- * with the 7 offered services.
+ * Schema.org JSON-LD structured data for WebSite, ProfilePage, Person,
+ * ItemList of verified case studies, and offered services.
  */
 export default function StructuredData() {
   const schema = {
@@ -13,11 +12,11 @@ export default function StructuredData() {
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
-        url: `${SITE_URL}/`,
+        url: SITE_URL,
         name: BRAND.mark,
-        alternateName: BRAND.fullName,
+        alternateName: ["Awanish Dohare", BRAND.fullName],
         description:
-          "Portfolio of Awanish Dohare (AWANISH-D), Full Stack Developer and Digital Product Strategist based in Raipur, Chhattisgarh, India.",
+          "Portfolio of Awanish Dohare (AWANISH-D), Founder & Digital Product Strategist and Full Stack Developer based in Raipur, Chhattisgarh, India.",
         inLanguage: "en-IN",
         publisher: {
           "@id": `${SITE_URL}/#person`,
@@ -26,11 +25,12 @@ export default function StructuredData() {
       {
         "@type": "ProfilePage",
         "@id": `${SITE_URL}/#profilepage`,
-        url: `${SITE_URL}/`,
-        name: "AWANISH-D — Full Stack Developer & Digital Product Strategist",
+        url: SITE_URL,
+        name: "AWANISH-D — Founder & Digital Product Strategist | Full Stack Developer",
         description:
-          "Awanish Dohare (AWANISH-D) is a Full Stack Developer and Digital Product Strategist in Raipur, Chhattisgarh building web platforms, mobile apps, UI/UX systems, and digital brands.",
+          "Awanish Dohare (AWANISH-D) is a Founder & Digital Product Strategist and Full Stack Developer in Raipur, Chhattisgarh building web platforms, mobile apps, UI/UX systems, and digital brands.",
         inLanguage: "en-IN",
+        dateModified: LAST_MODIFIED,
         isPartOf: {
           "@id": `${SITE_URL}/#website`,
         },
@@ -45,12 +45,15 @@ export default function StructuredData() {
         "@type": "Person",
         "@id": `${SITE_URL}/#person`,
         name: "Awanish Dohare",
-        alternateName: BRAND.mark,
-        jobTitle: "Founder & Digital Product Strategist",
+        alternateName: [BRAND.mark, "Awanish D"],
+        jobTitle: "Founder & Digital Product Strategist | Full Stack Developer",
         description:
-          "Full Stack Developer and Digital Product Strategist based in Raipur, Chhattisgarh, India. From an idea to a complete digital business.",
-        url: `${SITE_URL}/`,
-        image: `${SITE_URL}${BRAND.portraitSrc}`,
+          "Founder & Digital Product Strategist and Full Stack Developer based in Raipur, Chhattisgarh, India. From an idea to a complete digital business.",
+        url: SITE_URL,
+        mainEntityOfPage: {
+          "@id": `${SITE_URL}/#profilepage`,
+        },
+        image: `${SITE_URL}${BRAND.portraitSchemaSrc}`,
         email: `mailto:${BRAND.email}`,
         address: {
           "@type": "PostalAddress",
@@ -66,6 +69,15 @@ export default function StructuredData() {
           "@type": "CollegeOrUniversity",
           name: "Sarguja University, Ambikapur",
         },
+        hasCredential: {
+          "@type": "EducationalOccupationalCredential",
+          credentialCategory: "degree",
+          name: "Bachelor of Computer Applications (BCA)",
+          recognizedBy: {
+            "@type": "CollegeOrUniversity",
+            name: "Sarguja University, Ambikapur",
+          },
+        },
         worksFor: {
           "@type": "Organization",
           name: "ACADZA",
@@ -76,6 +88,7 @@ export default function StructuredData() {
           "Next.js",
           "React",
           "TypeScript",
+          "Tailwind CSS",
           "Node.js",
           "Express.js",
           "SQLite",
@@ -86,6 +99,7 @@ export default function StructuredData() {
           "Business Research",
           "Branding",
           "Digital Marketing",
+          "Technical SEO",
         ],
         sameAs: SOCIAL_LINKS.map((link) => link.href),
         hasOfferCatalog: {
@@ -98,22 +112,24 @@ export default function StructuredData() {
               name: service.title,
               description: service.description,
               areaServed: [
-                {
-                  "@type": "City",
-                  name: "Raipur",
-                },
-                {
-                  "@type": "State",
-                  name: "Chhattisgarh",
-                },
-                {
-                  "@type": "Country",
-                  name: "India",
-                },
+                { "@type": "City", name: "Raipur" },
+                { "@type": "State", name: "Chhattisgarh" },
+                { "@type": "Country", name: "India" },
               ],
             },
           })),
         },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/#projects-list`,
+        name: "Verified Projects & Case Studies by AWANISH-D",
+        itemListElement: CASE_STUDY_INDEX.map((project, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: project.title,
+          url: `${SITE_URL}${project.path}`,
+        })),
       },
     ],
   };
@@ -122,7 +138,7 @@ export default function StructuredData() {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
+        __html: jsonLdString(schema),
       }}
     />
   );

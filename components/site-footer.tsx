@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useReducedMotion } from "motion/react";
 import { BRAND, SOCIAL_LINKS } from "@/data/portfolio";
 
@@ -165,12 +166,26 @@ export default function SiteFooter() {
         </div>
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-t border-white/15 pt-5">
-          <a
-            href="#contact"
-            className="font-condensed text-xs uppercase tracking-[0.26em] text-[#EDEDED] hover:text-[#E85B28] transition-colors"
-          >
-            Contact — {BRAND.email}
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="#contact"
+              className="font-condensed text-xs uppercase tracking-[0.26em] text-[#EDEDED] hover:text-[#E85B28] transition-colors"
+            >
+              Contact — {BRAND.email}
+            </a>
+            <Link
+              href="/about"
+              className="font-condensed text-xs uppercase tracking-[0.22em] text-[#9E9EA6] hover:text-[#EDEDED] transition-colors"
+            >
+              About
+            </Link>
+            <Link
+              href="/projects"
+              className="font-condensed text-xs uppercase tracking-[0.22em] text-[#9E9EA6] hover:text-[#EDEDED] transition-colors"
+            >
+              Projects
+            </Link>
+          </div>
 
           <nav
             aria-label="Social links"

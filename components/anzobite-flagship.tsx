@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { ANZOBITE_DATA } from "@/data/portfolio";
 
@@ -65,7 +66,7 @@ export default function AnzobiteFlagship() {
           <div className="flex items-center gap-4">
             <span className="relative h-12 w-12 overflow-hidden border border-[#E85B28]/45 bg-[#7F0000] shrink-0 shadow-[0_0_24px_rgba(232,91,40,0.2)]">
               <Image
-                src="/images/projects/anzobite/anzobite-logo.png"
+                src="/images/projects/anzobite/anzobite-logo-256.png"
                 alt="AnzoBite food delivery marketplace logo"
                 fill
                 sizes="48px"
@@ -102,6 +103,17 @@ export default function AnzobiteFlagship() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <Link
+            href="/projects/anzobite"
+            className="group inline-flex h-11 items-center gap-2 border border-[#E85B28]/60 bg-[#E85B28]/10 px-5 font-condensed text-xs font-semibold uppercase tracking-[0.22em] text-[#E85B28] transition-colors hover:bg-[#E85B28] hover:text-[#050505]"
+          >
+            <span>Full Case Study</span>
+            <ArrowUpRight
+              size={14}
+              strokeWidth={2}
+              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </Link>
           <a
             href={ANZOBITE_DATA.liveUrl}
             target="_blank"
@@ -137,15 +149,30 @@ export default function AnzobiteFlagship() {
               aria-label="AnzoBite website views"
               className="inline-flex max-w-full overflow-x-auto flex-nowrap items-center gap-1 border border-white/12 bg-[#050505] p-1"
             >
-              {SCREEN_TABS.map((tab) => {
+              {SCREEN_TABS.map((tab, idx) => {
                 const active = tab.id === activeTab;
                 return (
                   <button
                     key={tab.id}
+                    id={`anzobite-tab-${tab.id}`}
                     role="tab"
                     type="button"
                     aria-selected={active}
+                    aria-controls="anzobite-screen-panel"
+                    tabIndex={active ? 0 : -1}
                     onClick={() => setActiveTab(tab.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowRight") {
+                        e.preventDefault();
+                        const next = SCREEN_TABS[(idx + 1) % SCREEN_TABS.length];
+                        setActiveTab(next.id);
+                      } else if (e.key === "ArrowLeft") {
+                        e.preventDefault();
+                        const prev =
+                          SCREEN_TABS[(idx - 1 + SCREEN_TABS.length) % SCREEN_TABS.length];
+                        setActiveTab(prev.id);
+                      }
+                    }}
                     className={`h-8 shrink-0 whitespace-nowrap px-3 font-condensed text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${
                       active
                         ? "bg-[#E85B28] text-[#050505]"
@@ -163,7 +190,12 @@ export default function AnzobiteFlagship() {
             </span>
           </div>
 
-          <div className="overflow-hidden border border-white/15 bg-[#050505] shadow-[0_24px_70px_rgba(0,0,0,0.72)]">
+          <div
+            id="anzobite-screen-panel"
+            role="tabpanel"
+            aria-labelledby={`anzobite-tab-${currentScreen.id}`}
+            className="overflow-hidden border border-white/15 bg-[#050505] shadow-[0_24px_70px_rgba(0,0,0,0.72)]"
+          >
             <div className="flex items-center gap-2 border-b border-white/10 bg-[#0E0E10] px-4 py-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#E85B28]/60" />
               <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -203,7 +235,7 @@ export default function AnzobiteFlagship() {
               <div className="mx-auto mb-1.5 h-1 w-12 rounded-full bg-white/15" />
               <div className="relative aspect-[9/19.5] w-full overflow-hidden rounded-[1.6rem] bg-[#050505]">
                 <Image
-                  src="/images/projects/anzobite/anzobite-app-home.webp"
+                  src="/images/projects/anzobite/anzobite-app-home-v2.webp"
                   alt="Actual AnzoBite Android app home screen showing Baikunthpur location, veg mode toggle, grocery banner, food categories, and restaurant discovery"
                   fill
                   sizes="260px"

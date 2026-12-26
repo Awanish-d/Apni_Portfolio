@@ -55,9 +55,9 @@ export function ProjectArtwork({ project }: { project: ProjectItem }) {
       </div>
 
       <div className="relative z-10 my-auto py-4 space-y-4">
-        <h4 className="font-serif-editorial text-2xl sm:text-3xl font-normal leading-tight text-[#EDEDED]">
+        <p className="font-serif-editorial text-2xl sm:text-3xl font-normal leading-tight text-[#EDEDED]">
           Structured paths for <span className="italic text-[#E85B28]">learning</span>, building, and tracking progress
-        </h4>
+        </p>
         <div className="grid grid-cols-3 gap-2.5">
           {[
             { n: "01", t: "Web Foundations" },

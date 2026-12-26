@@ -166,7 +166,7 @@ export default function ContactSection() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your name"
-                  className="w-full border border-white/15 bg-[#050505] px-4 py-3 text-sm text-[#EDEDED] placeholder:text-white/25 transition-colors focus:border-[#E85B28] focus:outline-none"
+                  className="w-full border border-white/15 bg-[#050505] px-4 py-3 text-sm text-[#EDEDED] placeholder:text-[#9E9EA6]/75 transition-colors focus:border-[#E85B28] focus:outline-none"
                 />
               </label>
 
@@ -179,7 +179,7 @@ export default function ContactSection() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full border border-white/15 bg-[#050505] px-4 py-3 text-sm text-[#EDEDED] placeholder:text-white/25 transition-colors focus:border-[#E85B28] focus:outline-none"
+                  className="w-full border border-white/15 bg-[#050505] px-4 py-3 text-sm text-[#EDEDED] placeholder:text-[#9E9EA6]/75 transition-colors focus:border-[#E85B28] focus:outline-none"
                 />
               </label>
             </div>
@@ -211,7 +211,7 @@ export default function ContactSection() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Share a quick overview of your idea, goals, or questions..."
-                className="w-full border border-white/15 bg-[#050505] px-4 py-3 text-sm text-[#EDEDED] placeholder:text-white/25 transition-colors focus:border-[#E85B28] focus:outline-none resize-y"
+                className="w-full border border-white/15 bg-[#050505] px-4 py-3 text-sm text-[#EDEDED] placeholder:text-[#9E9EA6]/75 transition-colors focus:border-[#E85B28] focus:outline-none resize-y"
               />
             </label>
 

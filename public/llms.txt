@@ -1,0 +1,47 @@
+# AWANISH-D — Awanish Dohare
+
+> From an idea to a complete digital business.
+
+Official portfolio of **Awanish Dohare (AWANISH-D)** — Founder & Digital Product Strategist | Full Stack Developer based in Raipur, Chhattisgarh, India.
+
+## Verified Identity & Links
+- Website: https://awanish-d.vercel.app
+- GitHub: https://github.com/Awanish-d
+- LinkedIn: https://www.linkedin.com/in/awanishdohare/
+- Instagram: https://www.instagram.com/awanish_d_/
+- X (Twitter): https://x.com/awanish_d_
+- Contact Email: awanish31av@gmail.com
+- Location: Raipur, Chhattisgarh, India
+- Languages: Hindi & English
+
+## Education & Experience
+- **ACADZA** — Graphic Designer & Operations Associate (Mar 2026 – Present)
+- **Vedantu Learning Centre** — Designer & DTPO (2025)
+- **Sarguja University, Ambikapur** — Bachelor of Computer Applications (BCA), 2023 – 2026
+
+## Key Pages
+- Home: https://awanish-d.vercel.app
+- About & Experience: https://awanish-d.vercel.app/about
+- Projects Index: https://awanish-d.vercel.app/projects
+- AnzoBite™ Case Study: https://awanish-d.vercel.app/projects/anzobite
+- Fetchora (Universal Downloader) Case Study: https://awanish-d.vercel.app/projects/universal-downloader
+- AWANISH-D Portfolio Case Study: https://awanish-d.vercel.app/projects/awanish-d-portfolio
+- Project Atlas Case Study: https://awanish-d.vercel.app/projects/project-atlas
+
+## Verified Projects
+- **AnzoBite™** (Pre-Launch • 2026 Rollout): Hyper-local food delivery marketplace focused on Baikunthpur, Charcha, and Patna (Korea district, Chhattisgarh). Live pre-launch website: https://www.anzobite.in/
+- **Fetchora (Universal Downloader)** (Live Frontend & Public Repo): Media downloader web app pairing a responsive frontend with a custom Express 5 backend, SQLite WAL job queue, rate limiting, and SSRF hostname filtering. Repo: https://github.com/Awanish-d/UniversalDownloader | Live frontend: https://universal-downloade.vercel.app/
+- **AWANISH-D Portfolio** (Live in Production): Next.js 16.5.3, React 19.3, TypeScript, Tailwind CSS v4, Turbopack, self-hosted WOFF2 typography, Schema.org JSON-LD, accessible scenes, and optimized media.
+- **Project Atlas** (Public MVP Repository): Developer learning platform MVP using Next.js 16, React 19, TypeScript, Tailwind CSS v4, Supabase Auth & Postgres RLS, and GitHub Actions CI. Repo: https://github.com/Awanish-d/project-atlas
+
+## Services
+1. Business Research & Strategy
+2. Product Strategy & Planning
+3. UI/UX & Product Design
+4. Web Development
+5. Android & iOS Application Development
+6. Branding & Digital Marketing
+7. Product Launch & Growth
+
+## Factual Integrity Note
+All facts above come strictly from verified repository code, deployed public pages, and confirmed biographical details. No unverified revenue, customer counts, rankings, or unpublished project claims are stated.

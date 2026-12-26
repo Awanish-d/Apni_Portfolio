@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useReducedMotion } from "motion/react";
+import { BRAND } from "@/data/portfolio";
+
+const INTRO_DURATION_SECONDS = 4.6;
 
 export default function HeroSection() {
   const shouldReduceMotion = useReducedMotion();
-  const [isComplete, setIsComplete] = useState(!!shouldReduceMotion);
+  const [isComplete, setIsComplete] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animFrameRef = useRef<number | null>(null);
@@ -18,99 +21,116 @@ export default function HeroSection() {
   }, [hasInteracted]);
 
   useEffect(() => {
+    if (shouldReduceMotion || isComplete) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
+      if (e.key === "Escape") {
         handleSkip();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleSkip]);
+  }, [handleSkip, shouldReduceMotion, isComplete]);
 
   useEffect(() => {
-    if (shouldReduceMotion) {
+    if (shouldReduceMotion || isComplete) {
+      return;
+    }
+
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    // High-DPI support
-    const dpr = window.devicePixelRatio || 1;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let canvasWidth = window.innerWidth;
     let canvasHeight = window.innerHeight;
-    canvas.width = canvasWidth * dpr;
-    canvas.height = canvasHeight * dpr;
+    canvas.width = Math.round(canvasWidth * dpr);
+    canvas.height = Math.round(canvasHeight * dpr);
     ctx.scale(dpr, dpr);
 
     const handleResize = () => {
-      if (!canvas) return;
-      const newDpr = window.devicePixelRatio || 1;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvasWidth = window.innerWidth;
       canvasHeight = window.innerHeight;
-      canvas.width = canvasWidth * newDpr;
-      canvas.height = canvasHeight * newDpr;
+      canvas.width = Math.round(canvasWidth * dpr);
+      canvas.height = Math.round(canvasHeight * dpr);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(newDpr, newDpr);
+      ctx.scale(dpr, dpr);
     };
     window.addEventListener("resize", handleResize);
 
-    // Film grain texture (pre-generated for performance)
+    // Subtle pre-generated grain pattern
     const grainCanvas = document.createElement("canvas");
-    grainCanvas.width = 256;
-    grainCanvas.height = 256;
-    const grainCtx = grainCanvas.getContext("2d")!;
-    const grainData = grainCtx.createImageData(256, 256);
-    const grainPixels = grainData.data;
-    for (let i = 0; i < grainPixels.length; i += 4) {
-      const val = Math.random() * 255;
-      grainPixels[i] = val;
-      grainPixels[i + 1] = val;
-      grainPixels[i + 2] = val;
-      grainPixels[i + 3] = Math.random() * 30 + 10; // subtle alpha
+    grainCanvas.width = 160;
+    grainCanvas.height = 160;
+    const grainCtx = grainCanvas.getContext("2d");
+    let grainPattern: CanvasPattern | null = null;
+    if (grainCtx) {
+      const grainData = grainCtx.createImageData(160, 160);
+      const grainPixels = grainData.data;
+      for (let i = 0; i < grainPixels.length; i += 4) {
+        const val = Math.random() * 255;
+        grainPixels[i] = val;
+        grainPixels[i + 1] = val;
+        grainPixels[i + 2] = val;
+        grainPixels[i + 3] = Math.random() * 26 + 8;
+      }
+      grainCtx.putImageData(grainData, 0, 0);
+      grainPattern = ctx.createPattern(grainCanvas, "repeat");
     }
-    grainCtx.putImageData(grainData, 0, 0);
 
-    // Load portrait image
+    // Load lightweight 18.8 KB optimized JPEG specifically for particle sampling
     const img = new window.Image();
-    img.src = "/images/awanish-profile.jpg";
+    img.decoding = "async";
+    img.src = BRAND.portraitCanvasSrc;
     let imageLoaded = false;
 
-    // Particle arrays - pre-allocated for performance
     let portraitParticles: {
-      startX: number; startY: number;
-      x: number; y: number; tx: number; ty: number;
-      color: string; size: number;
+      startX: number;
+      startY: number;
+      x: number;
+      y: number;
+      tx: number;
+      ty: number;
+      color: string;
+      size: number;
     }[] = [];
 
     let textParticles: {
-      x: number; y: number; tx: number; ty: number;
-      vx: number; vy: number; size: number;
+      x: number;
+      y: number;
+      tx: number;
+      ty: number;
+      vx: number;
+      vy: number;
+      size: number;
     }[] = [];
 
     let namePoints: { x: number; y: number }[] = [];
     let portPoints: { x: number; y: number }[] = [];
 
-    // Animation state
     const startTime = performance.now();
     let phase = 0;
     let phaseProgress = 0;
 
-    // Generate glyph points efficiently using small offscreen canvas
-    const getGlyphPoints = (text: string, fontSize: number): { points: { x: number; y: number }[]; textWidth: number; textHeight: number } => {
+    const getGlyphPoints = (
+      text: string,
+      fontSize: number
+    ): { points: { x: number; y: number }[]; textWidth: number; textHeight: number } => {
       const offC = document.createElement("canvas");
       const offT = offC.getContext("2d");
       if (!offT) return { points: [], textWidth: 0, textHeight: 0 };
 
-      // Use smaller canvas for text - just big enough to contain the text
-      const measureCanvas = document.createElement("canvas");
-      const measureCtx = measureCanvas.getContext("2d")!;
-      measureCtx.font = `bold ${fontSize}px "Geist", "Helvetica Neue", sans-serif`;
-      const textMetrics = measureCtx.measureText(text);
-      const textWidth = Math.ceil(textMetrics.width);
-      const textHeight = Math.ceil(fontSize * 1.2);
+      offT.font = `bold ${fontSize}px "Geist", "Helvetica Neue", sans-serif`;
+      const textWidth = Math.max(1, Math.ceil(offT.measureText(text).width));
+      const textHeight = Math.max(1, Math.ceil(fontSize * 1.2));
 
       offC.width = textWidth;
       offC.height = textHeight;
@@ -120,15 +140,13 @@ export default function HeroSection() {
       offT.textBaseline = "middle";
       offT.fillText(text, textWidth / 2, textHeight / 2);
 
-      const imgData = offT.getImageData(0, 0, textWidth, textHeight);
-      const data = imgData.data;
+      const data = offT.getImageData(0, 0, textWidth, textHeight).data;
       const points: { x: number; y: number }[] = [];
+      const step = canvasWidth < 640 ? 3 : 2;
 
-      // Sample at step 2 for good density
-      for (let y = 0; y < textHeight; y += 2) {
-        for (let x = 0; x < textWidth; x += 2) {
-          const idx = (y * textWidth + x) * 4;
-          if (data[idx + 3] > 128) {
+      for (let y = 0; y < textHeight; y += step) {
+        for (let x = 0; x < textWidth; x += step) {
+          if (data[(y * textWidth + x) * 4 + 3] > 128) {
             points.push({ x, y });
           }
         }
@@ -136,36 +154,29 @@ export default function HeroSection() {
       return { points, textWidth, textHeight };
     };
 
-    // Initialize text glyph targets
     const initTextTargets = () => {
-      const fontSize = Math.min(canvasWidth * 0.1, 80);
+      const fontSize = Math.min(canvasWidth * 0.11, 82);
       const nameData = getGlyphPoints("AWANISH-D", fontSize);
       const portData = getGlyphPoints("PORTFOLIO", fontSize * 0.85);
-
-      namePoints = nameData.points;
-      portPoints = portData.points;
 
       const centerX = canvasWidth / 2;
       const centerY = canvasHeight / 2;
 
-      // Offset to center the text
-      const nameOffsetX = centerX - nameData.textWidth / 2;
-      const nameOffsetY = centerY - nameData.textHeight / 2;
-      const portOffsetX = centerX - portData.textWidth / 2;
-      const portOffsetY = centerY - portData.textHeight / 2;
+      namePoints = nameData.points.map((p) => ({
+        x: p.x + centerX - nameData.textWidth / 2,
+        y: p.y + centerY - nameData.textHeight / 2,
+      }));
+      portPoints = portData.points.map((p) => ({
+        x: p.x + centerX - portData.textWidth / 2,
+        y: p.y + centerY - portData.textHeight / 2,
+      }));
 
-      // Apply offsets to points
-      namePoints = namePoints.map(p => ({ x: p.x + nameOffsetX, y: p.y + nameOffsetY }));
-      portPoints = portPoints.map(p => ({ x: p.x + portOffsetX, y: p.y + portOffsetY }));
-
-      const maxPts = Math.max(namePoints.length, portPoints.length);
-
-      // Initialize text particles with spring physics
+      const maxPts = Math.min(2800, Math.max(namePoints.length, portPoints.length));
       textParticles = [];
       for (let i = 0; i < maxPts; i++) {
         const pt = namePoints[i % namePoints.length];
         const angle = Math.random() * Math.PI * 2;
-        const radius = 150 + Math.random() * 200;
+        const radius = 140 + Math.random() * 190;
         textParticles.push({
           x: centerX + Math.cos(angle) * radius,
           y: centerY + Math.sin(angle) * radius,
@@ -173,16 +184,16 @@ export default function HeroSection() {
           ty: pt.y,
           vx: 0,
           vy: 0,
-          size: 0.6 + Math.random() * 0.4,
+          size: 1.2 + Math.random() * 0.7,
         });
       }
     };
 
-    // Initialize portrait particles
     const initPortraitParticles = () => {
-      // High resolution sampling grid preserving aspect ratio
-      const pWidth = 240;
-      const pHeight = 300;
+      // Optimized resolution keeping crisp silhouette with ~5x fewer draw calls
+      const isCompact = canvasWidth < 640;
+      const pWidth = isCompact ? 110 : 148;
+      const pHeight = isCompact ? 146 : 196;
       const offCanvas = document.createElement("canvas");
       const offCtx = offCanvas.getContext("2d");
       if (!offCtx) return;
@@ -191,15 +202,13 @@ export default function HeroSection() {
       offCanvas.height = pHeight;
       offCtx.drawImage(img, 0, 0, pWidth, pHeight);
 
-      const imgData = offCtx.getImageData(0, 0, pWidth, pHeight);
-      const data = imgData.data;
-
+      const data = offCtx.getImageData(0, 0, pWidth, pHeight).data;
       const centerX = canvasWidth / 2;
       const centerY = canvasHeight / 2;
-      const scale = Math.min(canvasWidth, canvasHeight) / 500;
+      const displayHeight = Math.min(canvasHeight * 0.62, canvasWidth * 0.92, 420);
+      const scale = displayHeight / pHeight;
 
       portraitParticles = [];
-
       for (let y = 0; y < pHeight; y += 1) {
         for (let x = 0; x < pWidth; x += 1) {
           const index = (y * pWidth + x) * 4;
@@ -210,15 +219,13 @@ export default function HeroSection() {
 
           if (alpha > 50) {
             const rawLum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
-
-            // Tuned contrast curve: boost darker facial details (eyes, beard, shadows) while preserving highlights
-            const contrastLum = Math.pow(rawLum, 0.7);
-            const grayVal = Math.round(Math.max(30, Math.min(255, contrastLum * 255)));
+            const contrastLum = Math.pow(rawLum, 0.72);
+            const grayVal = Math.round(Math.max(28, Math.min(255, contrastLum * 255)));
 
             const tx = centerX + (x - pWidth / 2) * scale;
             const ty = centerY + (y - pHeight / 2) * scale;
             const angle = Math.random() * Math.PI * 2;
-            const radius = Math.min(canvasWidth, canvasHeight) * (0.8 + Math.random() * 0.5);
+            const radius = Math.min(canvasWidth, canvasHeight) * (0.55 + Math.random() * 0.45);
             const startX = centerX + Math.cos(angle) * radius;
             const startY = centerY + Math.sin(angle) * radius;
 
@@ -230,61 +237,56 @@ export default function HeroSection() {
               tx,
               ty,
               color: `rgb(${grayVal},${grayVal},${grayVal})`,
-              size: 0.4 + contrastLum * 0.5,
+              size: Math.max(1, scale * (0.42 + contrastLum * 0.42)),
             });
           }
         }
       }
     };
 
+    initTextTargets();
     img.onload = () => {
       imageLoaded = true;
-      initTextTargets();
       initPortraitParticles();
     };
 
-    // Motion constants
-    const LERP_FACTOR = 0.1;
-
-    // Easing functions
+    const LERP_FACTOR = 0.18;
     const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-    const easeInOutCubic = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
-    const easeOutExpo = (t: number) => t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
     const animate = (now: number) => {
-      // Guard against negative or NaN elapsed time
-      const elapsed = Math.max(0, (now - startTime) / 1000); // seconds
+      const elapsed = Math.max(0, (now - startTime) / 1000);
 
-      // Clear with deep black
       ctx.fillStyle = "#050505";
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-      // Phase timing - ensure phaseProgress is always clamped
-      if (elapsed < 0.8) {
+      if (elapsed < 0.35) {
         phase = 1;
-        phaseProgress = Math.min(1, Math.max(0, elapsed / 0.8));
-      } else if (elapsed < 1.6) {
+        phaseProgress = Math.min(1, elapsed / 0.35);
+      } else if (elapsed < 0.7) {
         phase = 2;
-        phaseProgress = Math.min(1, Math.max(0, (elapsed - 0.8) / 0.8));
-      } else if (elapsed < 3.2) {
+        phaseProgress = Math.min(1, (elapsed - 0.35) / 0.35);
+      } else if (elapsed < 1.45) {
         phase = 3;
-        phaseProgress = Math.min(1, Math.max(0, (elapsed - 1.6) / 1.6));
-      } else if (elapsed < 4.8) {
+        phaseProgress = Math.min(1, (elapsed - 0.7) / 0.75);
+      } else if (elapsed < 2.15) {
         phase = 4;
-        phaseProgress = Math.min(1, Math.max(0, (elapsed - 3.2) / 1.6));
-      } else if (elapsed < 5.8) {
+        phaseProgress = Math.min(1, (elapsed - 1.45) / 0.7);
+      } else if (elapsed < 2.55) {
         phase = 5;
-        phaseProgress = Math.min(1, Math.max(0, (elapsed - 4.8) / 1.0));
-      } else if (elapsed < 7.2) {
-        phase = 6; // Portrait assembly (fast, fluid 1.4s)
-        phaseProgress = Math.min(1, Math.max(0, (elapsed - 5.8) / 1.4));
-      } else if (elapsed < 9.2) {
-        phase = 7; // Portrait 2-second hold
-        phaseProgress = Math.min(1, Math.max(0, (elapsed - 7.2) / 2.0));
-      } else if (elapsed < 10.0) {
-        phase = 8; // Fade out particles to website
-        phaseProgress = Math.min(1, Math.max(0, (elapsed - 9.2) / 0.8));
+        phaseProgress = Math.min(1, (elapsed - 2.15) / 0.4);
+      } else if (elapsed < 3.35) {
+        phase = 6;
+        phaseProgress = Math.min(1, (elapsed - 2.55) / 0.8);
+      } else if (elapsed < 4.05) {
+        phase = 7;
+        phaseProgress = Math.min(1, (elapsed - 3.35) / 0.7);
+      } else if (elapsed < INTRO_DURATION_SECONDS) {
+        phase = 8;
+        phaseProgress = Math.min(1, (elapsed - 4.05) / (INTRO_DURATION_SECONDS - 4.05));
       } else {
         setIsComplete(true);
         return;
@@ -293,7 +295,6 @@ export default function HeroSection() {
       const centerX = canvasWidth / 2;
       const centerY = canvasHeight / 2;
 
-      // Phase 1: Black screen + glowing white dot
       if (phase === 1) {
         const p = easeOutCubic(phaseProgress);
         const radius = Math.max(0, p * 4);
@@ -302,155 +303,91 @@ export default function HeroSection() {
         ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Glow
         const grad = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 40);
         grad.addColorStop(0, "rgba(255,255,255,0.5)");
-        grad.addColorStop(0.5, "rgba(255,255,255,0.1)");
+        grad.addColorStop(0.5, "rgba(255,255,255,0.12)");
         grad.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(centerX, centerY, 40, 0, Math.PI * 2);
         ctx.fill();
-      }
-      // Phase 2: Dot stretches vertically into letter "I"
-      else if (phase === 2) {
+      } else if (phase === 2) {
         const p = easeOutCubic(phaseProgress);
         const heightFactor = Math.sin(p * Math.PI * 0.5) * 90;
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(centerX - 1.5, centerY - heightFactor, 3, heightFactor * 2);
 
-        // Subtle glow on the I
         const grad = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 60);
-        grad.addColorStop(0, "rgba(255,255,255,0.15)");
+        grad.addColorStop(0, "rgba(255,255,255,0.18)");
         grad.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = grad;
         ctx.fillRect(centerX - 30, centerY - heightFactor - 30, 60, heightFactor * 2 + 60);
-      }
-      // Phase 3: AWANISH-D formation
-      else if (phase === 3) {
+      } else if (phase === 3) {
         const p = easeOutQuart(phaseProgress);
-
-        // Update text particle targets to namePoints
-        textParticles.forEach((tp, i) => {
-          const target = namePoints[i % namePoints.length];
-          tp.tx = target.x;
-          tp.ty = target.y;
-
-          // Direct smooth interpolation (no bouncing/rubber-banding)
-          tp.x += (tp.tx - tp.x) * LERP_FACTOR;
-          tp.y += (tp.ty - tp.y) * LERP_FACTOR;
-        });
-
         ctx.fillStyle = "#ffffff";
-        ctx.globalAlpha = Math.max(0, Math.min(1, p * 1.5));
-        textParticles.forEach((tp) => {
-          ctx.beginPath();
-          ctx.arc(tp.x, tp.y, Math.max(0, tp.size), 0, Math.PI * 2);
-          ctx.fill();
-        });
+        ctx.globalAlpha = Math.max(0, Math.min(1, p * 1.4));
+        for (let i = 0; i < textParticles.length; i++) {
+          const tp = textParticles[i];
+          const target = namePoints[i % namePoints.length];
+          tp.x += (target.x - tp.x) * LERP_FACTOR;
+          tp.y += (target.y - tp.y) * LERP_FACTOR;
+          ctx.fillRect(tp.x, tp.y, tp.size, tp.size);
+        }
+        ctx.globalAlpha = 1;
+      } else if (phase === 4) {
+        ctx.fillStyle = "#ffffff";
+        for (let i = 0; i < textParticles.length; i++) {
+          const tp = textParticles[i];
+          const target = portPoints[i % portPoints.length];
+          tp.x += (target.x - tp.x) * LERP_FACTOR;
+          tp.y += (target.y - tp.y) * LERP_FACTOR;
+          ctx.fillRect(tp.x, tp.y, tp.size, tp.size);
+        }
+      } else if (phase === 5) {
+        const p = easeOutCubic(phaseProgress);
+        const opacity = Math.max(0, 1 - p * 0.85);
+        ctx.fillStyle = `rgba(255,255,255,${opacity.toFixed(3)})`;
+        for (let i = 0; i < textParticles.length; i++) {
+          const tp = textParticles[i];
+          tp.vx = (tp.vx + (Math.random() - 0.5) * 4.5 * p) * 0.94;
+          tp.vy = (tp.vy + (Math.random() - 0.5) * 4.5 * p - 0.2 * p) * 0.94;
+          tp.x += tp.vx;
+          tp.y += tp.vy;
+          const sz = Math.max(0.5, tp.size * (1 - p * 0.4));
+          ctx.fillRect(tp.x, tp.y, sz, sz);
+        }
+      } else if (phase === 6 && imageLoaded && portraitParticles.length > 0) {
+        const p = easeOutExpo(phaseProgress);
+        ctx.globalAlpha = Math.max(0, Math.min(1, p * 1.4));
+        for (let i = 0; i < portraitParticles.length; i++) {
+          const pt = portraitParticles[i];
+          pt.x = pt.startX + (pt.tx - pt.startX) * p;
+          pt.y = pt.startY + (pt.ty - pt.startY) * p;
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1;
+      } else if (phase === 7 && imageLoaded && portraitParticles.length > 0) {
+        for (let i = 0; i < portraitParticles.length; i++) {
+          const pt = portraitParticles[i];
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.tx, pt.ty, pt.size, pt.size);
+        }
+      } else if (phase === 8 && imageLoaded && portraitParticles.length > 0) {
+        const alpha = Math.max(0, 1 - easeInOutCubic(phaseProgress));
+        ctx.globalAlpha = alpha;
+        for (let i = 0; i < portraitParticles.length; i++) {
+          const pt = portraitParticles[i];
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.tx, pt.ty, pt.size, pt.size);
+        }
         ctx.globalAlpha = 1;
       }
-      // Phase 4: AWANISH-D transforms into PORTFOLIO
-      else if (phase === 4) {
-        // Update text particle targets to portPoints
-        textParticles.forEach((tp, i) => {
-          const target = portPoints[i % portPoints.length];
-          tp.tx = target.x;
-          tp.ty = target.y;
 
-          tp.x += (tp.tx - tp.x) * LERP_FACTOR;
-          tp.y += (tp.ty - tp.y) * LERP_FACTOR;
-        });
-
-        ctx.fillStyle = "#ffffff";
-        textParticles.forEach((tp) => {
-          ctx.beginPath();
-          ctx.arc(tp.x, tp.y, Math.max(0, tp.size), 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-      // Phase 5: PORTFOLIO disintegrates
-      else if (phase === 5) {
-        const p = easeOutCubic(phaseProgress);
-        const opacity = 1 - p * 0.7;
-
-          textParticles.forEach((tp) => {
-            // Precise dispersion
-            const noiseX = (Math.random() - 0.5) * 4 * p;
-            const noiseY = (Math.random() - 0.5) * 4 * p;
-            tp.vx = (tp.vx + noiseX) * 0.96;
-            tp.vy = (tp.vy + noiseY - 0.2 * p) * 0.96;
-            tp.x += tp.vx;
-            tp.y += tp.vy;
-
-            ctx.fillStyle = `rgba(255,255,255,${Math.max(0, opacity)})`;
-            ctx.beginPath();
-            ctx.arc(tp.x, tp.y, Math.max(0, tp.size * (1 - p * 0.5)), 0, Math.PI * 2);
-            ctx.fill();
-          });
-      }
-      // Phase 6: Form actual portrait from image pixels (Direct Time-Based Easing)
-      else if (phase === 6) {
-        if (imageLoaded && portraitParticles.length > 0) {
-          const p = easeOutExpo(phaseProgress);
-
-          portraitParticles.forEach((pt) => {
-            pt.x = pt.startX + (pt.tx - pt.startX) * p;
-            pt.y = pt.startY + (pt.ty - pt.startY) * p;
-
-            ctx.globalAlpha = Math.max(0, Math.min(1, p * 1.5));
-            ctx.fillStyle = pt.color;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, Math.max(0, pt.size), 0, Math.PI * 2);
-            ctx.fill();
-          });
-          ctx.globalAlpha = 1;
-        }
-      }
-      // Phase 7: Solid 2-second hold of particle portrait
-      else if (phase === 7) {
-        if (imageLoaded && portraitParticles.length > 0) {
-          portraitParticles.forEach((pt) => {
-            // Keep particles locked to targets during hold
-            pt.x = pt.tx;
-            pt.y = pt.ty;
-
-            ctx.fillStyle = pt.color;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, Math.max(0, pt.size), 0, Math.PI * 2);
-            ctx.fill();
-          });
-        }
-      }
-      // Phase 8: Smooth exit - fade particles to website
-      else if (phase === 8) {
-        if (imageLoaded && portraitParticles.length > 0) {
-          const progress = easeInOutCubic(phaseProgress);
-          const alpha = 1 - progress;
-
-          portraitParticles.forEach((pt) => {
-            // Very slow drift during fade
-            pt.x += (pt.tx - pt.x) * (LERP_FACTOR * 0.2);
-            pt.y += (pt.ty - pt.y) * (LERP_FACTOR * 0.2);
-
-            ctx.globalAlpha = Math.max(0, alpha);
-            ctx.fillStyle = pt.color;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, Math.max(0, pt.size), 0, Math.PI * 2);
-            ctx.fill();
-          });
-          ctx.globalAlpha = 1;
-        }
-      }
-
-      // Film grain overlay (subtle, static)
-      if (phase >= 3 && phase <= 8) {
+      if (phase >= 3 && phase <= 8 && grainPattern) {
         ctx.globalAlpha = 0.03;
-        const pattern = ctx.createPattern(grainCanvas, "repeat");
-        if (pattern) {
-          ctx.fillStyle = pattern;
-          ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-        }
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
         ctx.globalAlpha = 1;
       }
 
@@ -463,21 +400,35 @@ export default function HeroSection() {
       window.removeEventListener("resize", handleResize);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, isComplete]);
 
   if (shouldReduceMotion || isComplete) {
     return null;
   }
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#050505] overflow-hidden">
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
+    <div
+      role="region"
+      aria-label="Opening intro animation"
+      className="fixed inset-0 z-[100] bg-[#050505] overflow-hidden"
+    >
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full block"
+      />
 
-      {/* Skip hint */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-white/30 pointer-events-none z-20">
-        <kbd className="px-2 py-0.5 bg-white/5 border border-white/10 rounded">Esc</kbd>
-        <span>to skip intro</span>
-      </div>
+      <button
+        type="button"
+        onClick={handleSkip}
+        aria-label="Skip intro animation"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2.5 border border-white/30 bg-[#0A0A0A]/90 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#EDEDED] backdrop-blur-sm transition-colors hover:border-[#E85B28] hover:text-[#E85B28] focus-visible:outline-2 focus-visible:outline-[#E85B28]"
+      >
+        <span>Skip Intro</span>
+        <kbd className="border border-white/25 bg-white/10 px-1.5 py-0.5 text-[10px]">
+          Esc
+        </kbd>
+      </button>
     </div>
   );
 }

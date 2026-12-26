@@ -11,6 +11,7 @@ export interface ServiceItem {
 export interface ProjectItem {
   id: string;
   slug: string;
+  caseStudyPath: string;
   title: string;
   subtitle: string;
   category: string;
@@ -86,7 +87,9 @@ export const BRAND = {
   educationPeriod: "2023 – 2026",
   languages: "Hindi & English",
   email: "awanish31av@gmail.com",
-  portraitSrc: "/images/awanish-profile.jpg",
+  portraitSrc: "/images/awanish-profile.webp",
+  portraitSchemaSrc: "/images/awanish-profile-portrait.jpg",
+  portraitCanvasSrc: "/images/awanish-profile-canvas.jpg",
   edition: "Portfolio — MMXXVI",
 } as const;
 
@@ -370,9 +373,10 @@ export const SERVICES: ServiceItem[] = [
 export const PROJECTS: ProjectItem[] = [
   {
     id: "02",
-    slug: "fetchora",
+    slug: "universal-downloader",
+    caseStudyPath: "/projects/universal-downloader",
     title: "Fetchora",
-    subtitle: "UniversalDownloader",
+    subtitle: "Universal Downloader",
     category: "Full-Stack Media Web App",
     status: "Live Frontend & Public Repo",
     summary:
@@ -398,6 +402,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: "03",
     slug: "project-atlas",
+    caseStudyPath: "/projects/project-atlas",
     title: "Project Atlas",
     subtitle: "Developer Learning Platform MVP",
     category: "Full-Stack Web Platform",

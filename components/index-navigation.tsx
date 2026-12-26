@@ -104,7 +104,7 @@ export default function IndexNavigation() {
                 <a
                   key={item.id}
                   href={item.href}
-                  aria-current={isActive ? "page" : undefined}
+                  aria-current={isActive ? "location" : undefined}
                   className={`group relative py-1 font-condensed text-[11px] font-medium uppercase tracking-[0.24em] transition-colors duration-300 ${
                     isActive
                       ? "text-[#EDEDED]"

@@ -13,7 +13,15 @@ import StructuredData from "@/components/structured-data";
 export default function Home() {
   return (
     <div className="min-h-screen bg-[#050505] text-[#EDEDED] antialiased">
-      {/* Structured Data: WebSite, ProfilePage, and Person JSON-LD */}
+      {/* Accessible skip link for keyboard users */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:bg-[#E85B28] focus:px-4 focus:py-2 focus:font-condensed focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.2em] focus:text-[#050505]"
+      >
+        Skip to main content
+      </a>
+
+      {/* Structured Data: WebSite, ProfilePage, Person & Projects JSON-LD */}
       <StructuredData />
 
       {/* Global subtle film grain overlay */}
@@ -25,7 +33,7 @@ export default function Home() {
       {/* Particle intro sequence */}
       <HeroSection />
 
-      <main>
+      <main id="main-content">
         {/* Opening Stage: AWANISH-D wordmark and portrait */}
         <HeroStage />
 

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { BRAND, EXPERIENCE, PRINCIPLES, SKILL_GROUPS } from "@/data/portfolio";
 
 export default function IntroSection() {
@@ -76,16 +77,25 @@ export default function IntroSection() {
               </h2>
               <div className="max-w-2xl space-y-4 text-sm sm:text-base leading-relaxed text-[#9E9EA6]">
                 <p>
-                  I&apos;m Awanish Dohare (AWANISH-D), a Full Stack Developer
-                  and Digital Product Strategist based in Raipur, Chhattisgarh.
-                  I graduated with a Bachelor of Computer Applications
-                  (2023–2026) from Sarguja University, Ambikapur.
+                  I&apos;m Awanish Dohare (AWANISH-D), a Founder &amp; Digital
+                  Product Strategist and Full Stack Developer based in Raipur,
+                  Chhattisgarh. I graduated with a Bachelor of Computer
+                  Applications (2023–2026) from Sarguja University, Ambikapur.
                 </p>
                 <p>
                   Professionally, I work as Graphic Designer &amp; Operations
                   Associate at ACADZA while leading product planning, web
                   presence, branding, and launch readiness for AnzoBite™
-                  alongside full-stack projects Fetchora and Project Atlas.
+                  alongside full-stack projects Fetchora (Universal Downloader)
+                  and Project Atlas.
+                </p>
+                <p>
+                  <Link
+                    href="/about"
+                    className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.18em] text-[#E85B28] hover:text-[#FF7E47] transition-colors"
+                  >
+                    Read full profile &amp; experience →
+                  </Link>
                 </p>
               </div>
             </div>
@@ -118,13 +128,13 @@ export default function IntroSection() {
                 </h3>
                 <div className="divide-y divide-white/10 border-y border-white/10">
                   {EXPERIENCE.map((item) => (
-                    <div
+                    <article
                       key={item.organization}
                       className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 py-5 items-baseline"
                     >
-                      <span className="sm:col-span-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E85B28] tabular-nums">
+                      <time className="sm:col-span-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E85B28] tabular-nums">
                         {item.period}
-                      </span>
+                      </time>
                       <div className="sm:col-span-9 space-y-1">
                         <p className="font-condensed text-base font-bold uppercase tracking-[0.04em] text-[#EDEDED]">
                           {item.organization}{" "}
@@ -136,18 +146,18 @@ export default function IntroSection() {
                           {item.highlights[0]}
                         </p>
                       </div>
-                    </div>
+                    </article>
                   ))}
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 py-5 items-baseline">
-                    <span className="sm:col-span-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E85B28] tabular-nums">
+                  <article className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 py-5 items-baseline">
+                    <time className="sm:col-span-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E85B28] tabular-nums">
                       {BRAND.educationPeriod}
-                    </span>
+                    </time>
                     <div className="sm:col-span-9">
                       <p className="font-condensed text-base font-bold uppercase tracking-[0.04em] text-[#EDEDED]">
                         {BRAND.education}
                       </p>
                     </div>
-                  </div>
+                  </article>
                 </div>
               </div>
 
