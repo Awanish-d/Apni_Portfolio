@@ -81,9 +81,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://awanish-d.vercel.app/",
   },
-  verification: {
-    google: "xlHndVf0XhEqxMI8eRU0srjs7dvpN5LTY5mumlFMi3Q",  "OkyC5zwQoqs5qCspS_xCXJ2Xx3Fwq5-QaVhYj-NVT4g",
-  },
+verification: {
+  google: "OkyC5zwQoqs5qCspS_xCXJ2Xx3Fwq5-QaVhYj-NVT4g",
+},
   openGraph: {
     type: "profile",
     firstName: "Awanish",
