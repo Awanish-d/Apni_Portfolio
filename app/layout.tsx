@@ -54,6 +54,9 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://awanish-d.vercel.app"),
+  verification: {
+  google: "OkyC5zwQoqs5qCspS_xCXJ2Xx3Fwq5-QaVhYj-NVT4g",
+},
   title: {
     default: "AWANISH-D — Full Stack Developer & Strategist in Chhattisgarh",
     template: "%s | AWANISH-D",
