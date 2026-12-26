@@ -54,9 +54,6 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://awanish-d.vercel.app"),
-  verification: {
-  google: "OkyC5zwQoqs5qCspS_xCXJ2Xx3Fwq5-QaVhYj-NVT4g",
-},
   title: {
     default: "AWANISH-D — Full Stack Developer & Strategist in Chhattisgarh",
     template: "%s | AWANISH-D",
@@ -85,7 +82,7 @@ export const metadata: Metadata = {
     canonical: "https://awanish-d.vercel.app/",
   },
   verification: {
-    google: "xlHndVf0XhEqxMI8eRU0srjs7dvpN5LTY5mumlFMi3Q",
+    google: "xlHndVf0XhEqxMI8eRU0srjs7dvpN5LTY5mumlFMi3Q",  "OkyC5zwQoqs5qCspS_xCXJ2Xx3Fwq5-QaVhYj-NVT4g",
   },
   openGraph: {
     type: "profile",
