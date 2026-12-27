@@ -50,9 +50,10 @@ export default function AnzobiteFlagship() {
       {/* Subtle atmospheric ember glow anchored behind the masthead & device stage */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -right-28 h-[380px] w-[380px] rounded-full blur-[130px] opacity-20"
+        className="pointer-events-none absolute -top-36 -right-36 h-[480px] w-[480px] rounded-full opacity-25"
         style={{
-          background: "radial-gradient(circle, #E85B28 0%, transparent 70%)",
+          background:
+            "radial-gradient(circle, #E85B28 0%, rgba(232,91,40,0.08) 42%, transparent 70%)",
         }}
       />
       <div
@@ -147,7 +148,7 @@ export default function AnzobiteFlagship() {
             <div
               role="tablist"
               aria-label="AnzoBite website views"
-              className="inline-flex max-w-full overflow-x-auto flex-nowrap items-center gap-1 border border-white/12 bg-[#050505] p-1"
+              className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto max-w-full items-center gap-1 border border-white/12 bg-[#050505] p-1"
             >
               {SCREEN_TABS.map((tab, idx) => {
                 const active = tab.id === activeTab;
@@ -173,7 +174,7 @@ export default function AnzobiteFlagship() {
                         setActiveTab(prev.id);
                       }
                     }}
-                    className={`h-8 shrink-0 whitespace-nowrap px-3 font-condensed text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${
+                    className={`h-11 sm:h-9 min-w-0 whitespace-nowrap px-1.5 sm:px-3.5 font-condensed text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.18em] transition-colors ${
                       active
                         ? "bg-[#E85B28] text-[#050505]"
                         : "text-[#9E9EA6] hover:text-[#EDEDED]"
@@ -225,10 +226,10 @@ export default function AnzobiteFlagship() {
           <div className="relative w-full max-w-[260px]">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-4 rounded-full blur-3xl opacity-30"
+              className="pointer-events-none absolute -inset-10 rounded-full opacity-35"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(232,91,40,0.55), transparent 68%)",
+                  "radial-gradient(circle, rgba(232,91,40,0.5) 0%, rgba(232,91,40,0.12) 45%, transparent 70%)",
               }}
             />
             <div className="relative rounded-[2.2rem] border border-white/20 bg-[#121214] p-2.5 shadow-[0_28px_80px_rgba(0,0,0,0.85)]">

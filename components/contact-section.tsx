@@ -60,9 +60,10 @@ export default function ContactSection() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-1/2 h-[420px] w-[420px] -translate-y-1/2 rounded-full blur-[130px] opacity-20"
+        className="pointer-events-none absolute -right-12 top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full opacity-22"
         style={{
-          background: "radial-gradient(circle, #E85B28 0%, transparent 70%)",
+          background:
+            "radial-gradient(circle, #E85B28 0%, rgba(232,91,40,0.08) 42%, transparent 70%)",
         }}
       />
 
@@ -146,7 +147,7 @@ export default function ContactSection() {
             onSubmit={handleSubmit}
             className="lg:col-span-7 border border-white/12 bg-[#0A0A0A] p-6 sm:p-9 space-y-5"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
               <p className="font-condensed text-sm uppercase tracking-[0.22em] text-[#EDEDED]">
                 Project Brief Composer
               </p>

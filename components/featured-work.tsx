@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
 import { buildMailtoHref, PROJECTS, type ProjectItem } from "@/data/portfolio";
 import { ProjectArtwork } from "@/components/project-artworks";
@@ -58,10 +57,10 @@ export default function FeaturedWork() {
       {/* Subtle section atmospheric wash */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[320px] w-[80vw] -translate-x-1/2 rounded-full blur-[130px] opacity-16"
+        className="pointer-events-none absolute left-1/2 -top-12 h-[380px] w-[90vw] -translate-x-1/2 rounded-full opacity-20"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(232,91,40,0.45), transparent 72%)",
+            "radial-gradient(ellipse at center, rgba(232,91,40,0.45) 0%, rgba(232,91,40,0.12) 40%, transparent 70%)",
         }}
       />
 
@@ -124,16 +123,17 @@ export default function FeaturedWork() {
                 className="group flex flex-col justify-between border border-white/12 bg-[#0A0A0A] p-5 sm:p-6 transition-colors hover:border-[#E85B28]/45"
               >
                 <div>
-                  <button
-                    type="button"
-                    onClick={() => openProjectModal(project)}
-                    aria-label={`Open ${project.title} quick preview`}
-                    className="block w-full overflow-hidden border border-white/12 bg-[#050505] text-left transition-colors hover:border-[#E85B28]/60"
-                  >
-                    <div className="aspect-[16/10] w-full">
+                  <div className="relative overflow-hidden border border-white/12 bg-[#050505] transition-colors hover:border-[#E85B28]/60">
+                    <div className="aspect-[16/10] w-full pointer-events-none" aria-hidden="true">
                       <ProjectArtwork project={project} />
                     </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => openProjectModal(project)}
+                      aria-label={`Open ${project.title} quick preview`}
+                      className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E85B28]"
+                    />
+                  </div>
 
                   <div className="mt-6 space-y-3">
                     <div className="flex items-center justify-between gap-3">
@@ -206,27 +206,18 @@ export default function FeaturedWork() {
       </div>
 
       {/* Case-Study Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="project-modal-title"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
-            onClick={() => setSelectedProject(null)}
+      {selectedProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-modal-title"
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/88 p-4 backdrop-blur-sm transition-opacity duration-200"
+          onClick={() => setSelectedProject(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-white/15 bg-[#0A0A0A]"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-white/15 bg-[#0A0A0A]"
-            >
               <div className="sticky top-0 z-30 flex items-center justify-between border-b border-white/12 bg-[#0A0A0A] px-6 py-4">
                 <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#E85B28]">
                   Project {selectedProject.id} — {selectedProject.title}
@@ -351,10 +342,9 @@ export default function FeaturedWork() {
                   </a>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          </div>
+      )}
     </section>
   );
 }

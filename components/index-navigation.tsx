@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND } from "@/data/portfolio";
 
 const NAV_ITEMS = [
@@ -17,28 +16,52 @@ export default function IndexNavigation() {
   const [activeId, setActiveId] = useState<string>("home");
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const progressScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-      const mid = window.innerHeight * 0.42;
-      let current = "home";
-      for (const item of NAV_ITEMS) {
-        const el = document.getElementById(item.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= mid && rect.bottom >= mid * 0.4) {
-          current = item.id;
-        }
+    let raf = 0;
+    const updateProgress = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
       }
-      setActiveId(current);
+      const next = window.scrollY > 40;
+      setIsScrolled((prev) => (prev === next ? prev : next));
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll, { passive: true });
+
+    // IntersectionObserver tracks active section without forced layout on every scroll frame
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
+    for (const section of sections) io.observe(section);
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+      io.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -57,16 +80,17 @@ export default function IndexNavigation() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color] duration-300 ${
           isScrolled
-            ? "bg-[#050505]/86 backdrop-blur-md"
+            ? "bg-[#050505]/92 md:bg-[#050505]/86 md:backdrop-blur-md"
             : "bg-gradient-to-b from-[#050505]/92 via-[#050505]/45 to-transparent"
         }`}
       >
         {/* Scroll progress hairline */}
-        <motion.div
+        <div
+          ref={progressBarRef}
           aria-hidden="true"
-          style={{ scaleX: progressScale }}
+          style={{ transform: "scaleX(0)" }}
           className="h-[2px] w-full origin-left bg-[#E85B28]"
         />
 
@@ -141,7 +165,7 @@ export default function IndexNavigation() {
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-drawer"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="lg:hidden relative flex h-10 w-10 items-center justify-center border border-white/15 bg-[#0A0A0A]/80 text-[#EDEDED] transition-colors hover:border-[#E85B28]"
+              className="lg:hidden relative flex h-11 w-11 items-center justify-center border border-white/15 bg-[#0A0A0A]/80 text-[#EDEDED] transition-colors hover:border-[#E85B28]"
             >
               <span className="sr-only">Menu</span>
               <span
@@ -175,58 +199,52 @@ export default function IndexNavigation() {
       </header>
 
       {/* Mobile Full-Screen Editorial Drawer */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.nav
-            id="mobile-nav-drawer"
-            aria-label="Mobile navigation"
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#050505]/98 px-6 pt-28 pb-10 backdrop-blur-xl lg:hidden"
-          >
-            <ul className="space-y-4">
-              {NAV_ITEMS.map((item, idx) => (
-                <motion.li
-                  key={item.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 * idx, duration: 0.35 }}
-                >
-                  <a
-                    href={item.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex items-baseline justify-between border-b border-white/10 py-3 font-display text-4xl uppercase tracking-[0.04em] transition-colors ${
-                      activeId === item.id
-                        ? "text-[#E85B28]"
-                        : "text-[#EDEDED] hover:text-[#E85B28]"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    <span className="font-mono text-xs text-[#9E9EA6]">
-                      0{idx + 1}
-                    </span>
-                  </a>
-                </motion.li>
-              ))}
-            </ul>
-
-            <div className="space-y-2 border-t border-white/10 pt-6">
-              <p className="font-condensed text-[11px] uppercase tracking-[0.3em] text-[#E85B28]">
-                {BRAND.position}
-              </p>
-              <p className="text-sm text-[#9E9EA6]">{BRAND.statement}</p>
+      <nav
+        id="mobile-nav-drawer"
+        aria-label="Mobile navigation"
+        aria-hidden={!menuOpen}
+        className={`fixed inset-0 z-40 flex flex-col justify-between bg-[#050505]/98 px-6 pt-28 pb-10 transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden ${
+          menuOpen
+            ? "visible opacity-100 translate-y-0"
+            : "invisible pointer-events-none opacity-0 -translate-y-4"
+        }`}
+      >
+        <ul className="space-y-4">
+          {NAV_ITEMS.map((item, idx) => (
+            <li key={item.id}>
               <a
-                href={`mailto:${BRAND.email}`}
-                className="inline-block pt-2 font-mono text-xs text-[#EDEDED] underline decoration-[#E85B28]/60 underline-offset-4"
+                href={item.href}
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-baseline justify-between border-b border-white/10 py-3 font-display text-4xl uppercase tracking-[0.04em] transition-colors ${
+                  activeId === item.id
+                    ? "text-[#E85B28]"
+                    : "text-[#EDEDED] hover:text-[#E85B28]"
+                }`}
               >
-                {BRAND.email}
+                <span>{item.label}</span>
+                <span className="font-mono text-xs text-[#9E9EA6]">
+                  0{idx + 1}
+                </span>
               </a>
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+            </li>
+          ))}
+        </ul>
+
+        <div className="space-y-2 border-t border-white/10 pt-6">
+          <p className="font-condensed text-[11px] uppercase tracking-[0.3em] text-[#E85B28]">
+            {BRAND.position}
+          </p>
+          <p className="text-sm text-[#9E9EA6]">{BRAND.statement}</p>
+          <a
+            href={`mailto:${BRAND.email}`}
+            tabIndex={menuOpen ? 0 : -1}
+            className="inline-block pt-2 font-mono text-xs text-[#EDEDED] underline decoration-[#E85B28]/60 underline-offset-4"
+          >
+            {BRAND.email}
+          </a>
+        </div>
+      </nav>
     </>
   );
 }

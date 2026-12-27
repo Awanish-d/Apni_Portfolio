@@ -25,23 +25,17 @@ const anton = localFont({
 });
 
 const oswald = localFont({
-  src: [
-    { path: "../public/fonts/oswald-300.woff2", weight: "300", style: "normal" },
-    { path: "../public/fonts/oswald-400.woff2", weight: "400", style: "normal" },
-    { path: "../public/fonts/oswald-500.woff2", weight: "500", style: "normal" },
-    { path: "../public/fonts/oswald-600.woff2", weight: "600", style: "normal" },
-    { path: "../public/fonts/oswald-700.woff2", weight: "700", style: "normal" },
-  ],
+  src: "../public/fonts/oswald-400.woff2",
+  weight: "300 700",
+  style: "normal",
   variable: "--font-oswald",
   display: "swap",
 });
 
 const bodoni = localFont({
   src: [
-    { path: "../public/fonts/bodonimoda-400.woff2", weight: "400", style: "normal" },
-    { path: "../public/fonts/bodonimoda-500.woff2", weight: "500", style: "normal" },
-    { path: "../public/fonts/bodonimoda-400-italic.woff2", weight: "400", style: "italic" },
-    { path: "../public/fonts/bodonimoda-500-italic.woff2", weight: "500", style: "italic" },
+    { path: "../public/fonts/bodonimoda-400.woff2", weight: "400 500", style: "normal" },
+    { path: "../public/fonts/bodonimoda-400-italic.woff2", weight: "400 500", style: "italic" },
   ],
   variable: "--font-bodoni",
   display: "swap",

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { JOURNEY_STAGES } from "@/data/portfolio";
 
 // Measured descending circular arc coordinates inside 1440 x 850 space
@@ -19,29 +19,72 @@ const ARC_NODES = [
 const PIVOT = { x: 71, y: 5.5 };
 
 export default function JourneyTimeline() {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = usePrefersReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(5);
   const [smoothPos, setSmoothPos] = useState(5);
   const targetPosRef = useRef(5);
   const smoothPosRef = useRef(5);
+  const rafRef = useRef(0);
+  const isVisibleRef = useRef(false);
+  const lockTimerRef = useRef<number | null>(null);
   const [isLocked, setIsLocked] = useState(false);
 
-  // Smooth damped clock-hand inertia loop
-  useEffect(() => {
-    if (prefersReduced) return;
+  const scheduleInertia = () => {
+    if (prefersReduced || rafRef.current || !isVisibleRef.current) return;
+    if (typeof window !== "undefined" && window.innerWidth < 1280) return;
 
-    let raf = 0;
     const tick = () => {
+      rafRef.current = 0;
+      if (!isVisibleRef.current || document.hidden) return;
       const diff = targetPosRef.current - smoothPosRef.current;
       if (Math.abs(diff) > 0.002) {
-        smoothPosRef.current += diff * 0.1;
+        smoothPosRef.current += diff * 0.14;
+        setSmoothPos(smoothPosRef.current);
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        smoothPosRef.current = targetPosRef.current;
         setSmoothPos(smoothPosRef.current);
       }
-      raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  // Visibility & cleanup gating so the dial loop only runs on demand on desktop
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || prefersReduced) return;
+
+    const stopRaf = () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+        if (!entry.isIntersecting) stopRaf();
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(el);
+
+    const onVisibility = () => {
+      if (document.hidden) stopRaf();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      stopRaf();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (lockTimerRef.current !== null) {
+        window.clearTimeout(lockTimerRef.current);
+        lockTimerRef.current = null;
+      }
+    };
   }, [prefersReduced]);
 
   const displayPos = prefersReduced ? activeIndex : smoothPos;
@@ -61,19 +104,27 @@ export default function JourneyTimeline() {
       const normalized = Math.max(0, Math.min(1, (px - minX) / (maxX - minX)));
       const continuous = normalized * (JOURNEY_STAGES.length - 1);
       targetPosRef.current = continuous;
-      setActiveIndex(Math.round(continuous));
+      const rounded = Math.round(continuous);
+      setActiveIndex((prev) => (prev === rounded ? prev : rounded));
+      scheduleInertia();
     };
 
     el.addEventListener("pointermove", onMove, { passive: true });
     return () => el.removeEventListener("pointermove", onMove);
-  }, [prefersReduced, isLocked]);
+  });
 
   const selectStage = (idx: number) => {
     setIsLocked(true);
     setActiveIndex(idx);
     targetPosRef.current = idx;
-    if (prefersReduced) setSmoothPos(idx);
-    window.setTimeout(() => setIsLocked(false), 1200);
+    if (prefersReduced || (typeof window !== "undefined" && window.innerWidth < 1280)) {
+      smoothPosRef.current = idx;
+      setSmoothPos(idx);
+    } else {
+      scheduleInertia();
+    }
+    if (lockTimerRef.current !== null) window.clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = window.setTimeout(() => setIsLocked(false), 1200);
   };
 
   const floorIdx = Math.max(
@@ -387,10 +438,10 @@ export default function JourneyTimeline() {
                 </div>
 
                 <div
-                  className={`relative border p-3.5 backdrop-blur-md transition-[border-color,background-color,box-shadow] duration-300 ${
+                  className={`relative border p-3.5 transition-[border-color,background-color,box-shadow] duration-300 ${
                     isActive
-                      ? "border-[#E85B28] bg-[#120b08]/95 shadow-[0_0_45px_rgba(232,91,40,0.3)]"
-                      : "border-white/12 bg-[#0A0A0A]/90"
+                      ? "border-[#E85B28] bg-[#120b08]/96 shadow-[0_0_45px_rgba(232,91,40,0.3)]"
+                      : "border-white/12 bg-[#0A0A0A]/94"
                   }`}
                 >
                   <p className="font-condensed text-[9px] font-semibold uppercase tracking-[0.22em] text-[#E85B28]">
@@ -473,7 +524,7 @@ export default function JourneyTimeline() {
                   type="button"
                   aria-selected={isActive}
                   onClick={() => selectStage(idx)}
-                  className={`relative text-left py-2 pr-2 transition-colors ${
+                  className={`relative min-h-[44px] text-left py-2.5 pr-2 transition-colors ${
                     isActive
                       ? "text-[#E85B28]"
                       : "text-[#9E9EA6] hover:text-[#EDEDED]"

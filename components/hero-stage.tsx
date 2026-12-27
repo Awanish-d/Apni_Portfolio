@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { BRAND } from "@/data/portfolio";
 
 export default function HeroStage() {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = usePrefersReducedMotion();
   const stageRef = useRef<HTMLElement>(null);
-  const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const wordRef = useRef<HTMLDivElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (prefersReduced) return;
+    const el = stageRef.current;
+    if (!el || prefersReduced) return;
     if (typeof window === "undefined") return;
     if (window.matchMedia("(pointer: coarse)").matches) return;
 
@@ -21,34 +23,71 @@ export default function HeroStage() {
     let ty = 0;
     let cx = 0;
     let cy = 0;
+    let isVisible = true;
+    let isHidden = document.hidden;
+
+    const applyTransforms = () => {
+      if (wordRef.current) {
+        wordRef.current.style.transform = `translate3d(${(cx * -14).toFixed(2)}px, ${(cy * -8).toFixed(2)}px, 0)`;
+      }
+      if (portraitRef.current) {
+        portraitRef.current.style.transform = `translate3d(${(cx * 16).toFixed(2)}px, ${(cy * 10).toFixed(2)}px, 0)`;
+      }
+    };
+
+    const stopRaf = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const tick = () => {
+      raf = 0;
+      if (!isVisible || isHidden) return;
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      applyTransforms();
+      if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!raf && isVisible && !isHidden) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
 
     const onMove = (e: PointerEvent) => {
       tx = (e.clientX / window.innerWidth) * 2 - 1;
       ty = (e.clientY / window.innerHeight) * 2 - 1;
+      scheduleTick();
     };
 
-    const tick = () => {
-      cx += (tx - cx) * 0.06;
-      cy += (ty - cy) * 0.06;
-      setPointer({ x: cx, y: cy });
-      raf = requestAnimationFrame(tick);
+    const onVisibility = () => {
+      isHidden = document.hidden;
+      if (isHidden) stopRaf();
     };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (!isVisible) stopRaf();
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(el);
 
     window.addEventListener("pointermove", onMove, { passive: true });
-    raf = requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      stopRaf();
+      io.disconnect();
       window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [prefersReduced]);
-
-  const wordTransform = prefersReduced
-    ? undefined
-    : `translate3d(${(pointer.x * -14).toFixed(2)}px, ${(pointer.y * -8).toFixed(2)}px, 0)`;
-
-  const portraitTransform = prefersReduced
-    ? undefined
-    : `translate3d(${(pointer.x * 16).toFixed(2)}px, ${(pointer.y * 10).toFixed(2)}px, 0)`;
 
   return (
     <section
@@ -60,10 +99,10 @@ export default function HeroStage() {
       {/* Atmospheric ember glow & dark studio depth */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div
-          className="animate-ember-pulse absolute left-1/2 top-[48%] h-[78vh] w-[88vw] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]"
+          className="animate-ember-pulse absolute left-1/2 top-[48%] h-[88vh] w-[96vw] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{
             background:
-              "radial-gradient(ellipse at center, rgba(232,91,40,0.34) 0%, rgba(168,46,16,0.16) 38%, rgba(5,5,5,0) 72%)",
+              "radial-gradient(ellipse at center, rgba(232,91,40,0.34) 0%, rgba(168,46,16,0.16) 36%, rgba(5,5,5,0) 68%)",
           }}
         />
         <div
@@ -128,11 +167,8 @@ export default function HeroStage() {
 
         {/* Display Wordmark */}
         <div
+          ref={wordRef}
           className="relative flex w-full max-w-[1440px] items-center justify-center select-none"
-          style={{
-            transform: wordTransform,
-            willChange: prefersReduced ? undefined : "transform",
-          }}
         >
           <h1
             className="wordmark-distressed wordmark-scratch font-display text-center uppercase leading-[0.86] tracking-[-0.015em]"
@@ -146,19 +182,16 @@ export default function HeroStage() {
 
         {/* Actual Portrait — seamlessly integrated with dark vignette + ember rim */}
         <div
+          ref={portraitRef}
           className="relative z-20 mt-6 sm:mt-4 md:-mt-10 lg:-mt-20 w-[min(68vw,275px)] sm:w-[250px] md:w-[270px] lg:w-[300px]"
-          style={{
-            transform: portraitTransform,
-            willChange: prefersReduced ? undefined : "transform",
-          }}
         >
           {/* Backlit ember rim halo */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-6 rounded-full blur-3xl opacity-55"
+            className="pointer-events-none absolute -inset-12 rounded-full opacity-60"
             style={{
               background:
-                "radial-gradient(circle at 50% 35%, rgba(232,91,40,0.48), transparent 68%)",
+                "radial-gradient(circle at 50% 38%, rgba(232,91,40,0.45) 0%, rgba(232,91,40,0.14) 42%, transparent 70%)",
             }}
           />
 

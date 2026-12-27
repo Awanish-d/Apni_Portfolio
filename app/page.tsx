@@ -1,14 +1,18 @@
+import dynamic from "next/dynamic";
 import IndexNavigation from "@/components/index-navigation";
 import HeroSection from "@/components/hero-section";
 import HeroStage from "@/components/hero-stage";
-import DigitalUniverse from "@/components/digital-universe";
-import JourneyTimeline from "@/components/journey-timeline";
-import FeaturedWork from "@/components/featured-work";
-import CapabilitiesSection from "@/components/capabilities-section";
 import IntroSection from "@/components/intro-section";
-import ContactSection from "@/components/contact-section";
-import SiteFooter from "@/components/site-footer";
 import StructuredData from "@/components/structured-data";
+
+const DigitalUniverse = dynamic(() => import("@/components/digital-universe"));
+const JourneyTimeline = dynamic(() => import("@/components/journey-timeline"));
+const FeaturedWork = dynamic(() => import("@/components/featured-work"));
+const CapabilitiesSection = dynamic(
+  () => import("@/components/capabilities-section")
+);
+const ContactSection = dynamic(() => import("@/components/contact-section"));
+const SiteFooter = dynamic(() => import("@/components/site-footer"));
 
 export default function Home() {
   return (

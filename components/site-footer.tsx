@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { BRAND, SOCIAL_LINKS } from "@/data/portfolio";
 
 /**
  * Closing poster footer featuring the ivory-to-ember AWANISH-D wordmark over atmospheric fog.
  */
 export default function SiteFooter() {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = usePrefersReducedMotion();
   const stageRef = useRef<HTMLElement>(null);
-  const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const wordRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -23,38 +23,71 @@ export default function SiteFooter() {
     let ty = 0;
     let cx = 0;
     let cy = 0;
+    let isVisible = false;
+    let isHidden = document.hidden;
+
+    const stopRaf = () => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const tick = () => {
+      raf = 0;
+      if (!isVisible || isHidden) return;
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      if (wordRef.current) {
+        wordRef.current.style.transform = `translate3d(${(cx * -14).toFixed(1)}px, ${(cy * -8).toFixed(1)}px, 0)`;
+      }
+      if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!raf && isVisible && !isHidden) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
 
     const onMove = (e: PointerEvent) => {
       const rect = el.getBoundingClientRect();
       tx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
       ty = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      scheduleTick();
     };
     const onLeave = () => {
       tx = 0;
       ty = 0;
+      scheduleTick();
     };
-    const tick = () => {
-      cx += (tx - cx) * 0.055;
-      cy += (ty - cy) * 0.055;
-      setPointer({ x: cx, y: cy });
-      raf = requestAnimationFrame(tick);
+    const onVisibility = () => {
+      isHidden = document.hidden;
+      if (isHidden) stopRaf();
     };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (!isVisible) stopRaf();
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(el);
 
     el.addEventListener("pointermove", onMove, { passive: true });
     el.addEventListener("pointerleave", onLeave);
-    raf = requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      stopRaf();
+      io.disconnect();
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
-      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [prefersReduced]);
-
-  const wordStyle = prefersReduced
-    ? undefined
-    : {
-        transform: `translate3d(${(pointer.x * -14).toFixed(1)}px, ${(pointer.y * -8).toFixed(1)}px, 0)`,
-      };
 
   return (
     <footer
@@ -65,24 +98,24 @@ export default function SiteFooter() {
       {/* Atmospheric Burnt-Orange Smoke & Ember Furnace Backdrop */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div
-          className="animate-ember-pulse absolute left-1/2 top-[50%] h-[74vh] w-[96vw] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]"
+          className="animate-ember-pulse absolute left-1/2 top-[50%] h-[84vh] w-[104vw] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 44%, rgba(232,91,40,0.46) 0%, rgba(168,46,16,0.26) 40%, rgba(5,5,5,0) 76%)",
+              "radial-gradient(ellipse at 50% 44%, rgba(232,91,40,0.44) 0%, rgba(168,46,16,0.22) 38%, rgba(5,5,5,0) 70%)",
           }}
         />
         <div
-          className="animate-fog-drift absolute -left-24 top-1/4 h-[52vh] w-[52vw] rounded-full blur-[95px]"
+          className="animate-fog-drift absolute -left-24 top-1/4 h-[64vh] w-[64vw] rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(232,91,40,0.22) 0%, transparent 72%)",
+              "radial-gradient(circle, rgba(232,91,40,0.2) 0%, rgba(232,91,40,0.06) 40%, transparent 68%)",
           }}
         />
         <div
-          className="animate-fog-drift absolute -right-24 bottom-1/4 h-[52vh] w-[52vw] rounded-full blur-[95px]"
+          className="animate-fog-drift absolute -right-24 bottom-1/4 h-[64vh] w-[64vw] rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(168,46,16,0.24) 0%, transparent 72%)",
+              "radial-gradient(circle, rgba(168,46,16,0.22) 0%, rgba(168,46,16,0.07) 40%, transparent 68%)",
           }}
         />
         <div
@@ -125,9 +158,9 @@ export default function SiteFooter() {
         </blockquote>
 
         <div
+          ref={wordRef}
           aria-hidden="true"
           className="pointer-events-none select-none w-full max-w-[1440px] flex items-center justify-center"
-          style={wordStyle}
         >
           <p
             className="wordmark-ivory-ember wordmark-scratch font-display uppercase text-center leading-[0.84] tracking-[-0.02em]"

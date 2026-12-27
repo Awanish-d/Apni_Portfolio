@@ -12,9 +12,10 @@ export default function IntroSection() {
       {/* Subtle atmospheric ember glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-28 top-1/3 h-[420px] w-[420px] rounded-full blur-[140px] opacity-18"
+        className="pointer-events-none absolute -left-36 top-1/3 h-[520px] w-[520px] rounded-full opacity-22"
         style={{
-          background: "radial-gradient(circle, #E85B28 0%, transparent 70%)",
+          background:
+            "radial-gradient(circle, #E85B28 0%, rgba(232,91,40,0.08) 42%, transparent 70%)",
         }}
       />
 
@@ -25,10 +26,10 @@ export default function IntroSection() {
             <div className="relative mx-auto lg:mx-0 max-w-xs sm:max-w-sm">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 rounded-full blur-3xl opacity-30"
+                className="pointer-events-none absolute -inset-10 rounded-full opacity-35"
                 style={{
                   background:
-                    "radial-gradient(circle at 50% 40%, rgba(232,91,40,0.5), transparent 70%)",
+                    "radial-gradient(circle at 50% 40%, rgba(232,91,40,0.48) 0%, rgba(232,91,40,0.12) 45%, transparent 70%)",
                 }}
               />
               <div className="relative border border-white/12 bg-[#0A0A0A] p-2.5 shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
